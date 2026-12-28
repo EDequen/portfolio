@@ -100,7 +100,7 @@ function render(instant) {
     ball.style.visibility = from && shown < .999 ? 'visible' : 'hidden';
     if (from) {
         // arrivée : exactement la place et la taille de la petite balle
-        const small = w <= 800 ? 18 : 26, edge = w <= 800 ? 3 : 5;
+        const small = w <= 800 ? 18 : 26;
         const {x: endX, y: endY} = dockPoint();
         const x = mix(mix(from.x, w / 2, zoom), endX, leave);
         const y = mix(mix(from.y, h / 2, zoom), endY, leave) - Math.sin(leave * Math.PI) * h * .12;
@@ -283,9 +283,6 @@ function dockPoint() {
     const gap = window.innerWidth > 800 ? 16 : 11;
     return {x: document.documentElement.clientWidth - gap, y: header.offsetHeight / 2};
 }
-
-const along = (a, b, t) => ({x: mix(a.x, b.x, ease(clamp(t))), y: mix(a.y, b.y, ease(clamp(t)))});
-
 function drawMatch(seconds) {
     const i = Math.floor(seconds) % SHOTS.length, u = seconds % 1;
     const a = SHOTS[i], b = SHOTS[(i + 1) % SHOTS.length];
@@ -338,7 +335,7 @@ function moveSideBall() {
         mode = next;
     }
     const t = now - modeAt;
-    let p = dock, sx = 1, sy = 1, scale = 1, white = false, hidden = false, rolling = false;
+    let p, sx = 1, sy = 1, scale = 1, white = false, hidden = false, rolling = false;
 
     if (mode === 'side') {
         // rangée dans l'entête, elle tombe à partir des projets, puis roule
@@ -467,9 +464,7 @@ const GALLERIES = [
     ],
     [ // Dominion : 1 vue de l'interface et 1 extrait de code
         ['dominion-interface.png', 'Interface'],
-        ['dominion-code-1.png', 'Extrait du code 1'],
-        ['dominion-code-2.png', 'Extrait du code 2'],
-
+        ['dominion-code.png', 'Extrait du code'],
     ],
 ];
 
@@ -652,3 +647,29 @@ document.querySelector('.cv-preview').addEventListener('click', () => {
     cvView.querySelector('iframe').src = CV;
     cvView.showModal();
 });
+
+
+/* ===== Téléphone : un seul glissement joue toute l'animation d'accueil ===== */
+if (!reduceMotion) {
+    let touchX = 0, touchY = 0, taken = false;
+    window.addEventListener('touchstart', e => {
+        touchX = e.touches[0].clientX;
+        touchY = e.touches[0].clientY;
+        taken = gliding !== 0;   // animation en cours : ce geste est ignoré
+    }, {passive: true});
+    window.addEventListener('touchmove', e => {
+        if (taken) return e.preventDefault();
+        if (e.touches.length > 1 || busy || e.target.closest('.nav, dialog')) return;   // zoom, menu, fenêtre
+        const dx = touchX - e.touches[0].clientX, dy = touchY - e.touches[0].clientY;
+        if (Math.abs(dx) > Math.abs(dy)) return;
+        const y = window.scrollY, second = about.offsetTop;
+        const down = dy > 0 && y < second - 2;
+        const up = dy < 0 && y > 2 && y <= second + 2;
+        if (!down && !up) return;
+        e.preventDefault();   // dès le début, sinon le navigateur prend la main
+        if (dy && Math.abs(dy) > 8) {
+            taken = true;
+            glide(down ? second : 0);
+        }
+    }, {passive: false});
+}
