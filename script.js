@@ -467,9 +467,7 @@ const GALLERIES = [
     ],
     [ // Dominion : 1 vue de l'interface et 1 extrait de code
         ['dominion-interface.png', 'Interface'],
-        ['dominion-code-1.png', 'Extrait du code 1'],
-        ['dominion-code-2.png', 'Extrait du code 2'],
-
+        ['dominion-code.png', 'Extrait du code'],
     ],
 ];
 
@@ -652,3 +650,29 @@ document.querySelector('.cv-preview').addEventListener('click', () => {
     cvView.querySelector('iframe').src = CV;
     cvView.showModal();
 });
+
+
+/* ===== Téléphone : un seul glissement joue toute l'animation d'accueil ===== */
+if (!reduceMotion) {
+    let touchX = 0, touchY = 0, taken = false;
+    window.addEventListener('touchstart', e => {
+        touchX = e.touches[0].clientX;
+        touchY = e.touches[0].clientY;
+        taken = gliding !== 0;   // animation en cours : ce geste est ignoré
+    }, {passive: true});
+    window.addEventListener('touchmove', e => {
+        if (taken) return e.preventDefault();
+        if (e.touches.length > 1 || busy || e.target.closest('.nav, dialog')) return;   // zoom, menu, fenêtre
+        const dx = touchX - e.touches[0].clientX, dy = touchY - e.touches[0].clientY;
+        if (Math.abs(dx) > Math.abs(dy)) return;
+        const y = window.scrollY, second = about.offsetTop;
+        const down = dy > 0 && y < second - 2;
+        const up = dy < 0 && y > 2 && y <= second + 2;
+        if (!down && !up) return;
+        e.preventDefault();   // dès le début, sinon le navigateur prend la main
+        if (dy && Math.abs(dy) > 8) {
+            taken = true;
+            glide(down ? second : 0);
+        }
+    }, {passive: false});
+}
