@@ -283,6 +283,7 @@ function dockPoint() {
     const gap = window.innerWidth > 800 ? 16 : 11;
     return {x: document.documentElement.clientWidth - gap, y: header.offsetHeight / 2};
 }
+
 function drawMatch(seconds) {
     const i = Math.floor(seconds) % SHOTS.length, u = seconds % 1;
     const a = SHOTS[i], b = SHOTS[(i + 1) % SHOTS.length];
@@ -464,7 +465,9 @@ const GALLERIES = [
     ],
     [ // Dominion : 1 vue de l'interface et 1 extrait de code
         ['dominion-interface.png', 'Interface'],
-        ['dominion-code.png', 'Extrait du code'],
+        ['dominion-code-1.png', 'Extrait du code 1'],
+        ['dominion-code-2.png', 'Extrait du code 2'],
+
     ],
 ];
 
